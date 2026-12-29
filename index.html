@@ -1,1 +1,35 @@
-
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DB Past Questions</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5ed7">
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef4ff;color:#102a5c}header{background:linear-gradient(135deg,#0b5ed7,#00a2ff);color:#fff;padding:28px 18px;border-radius:0 0 28px 28px}main{padding:18px;max-width:520px;margin:auto}.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #0002;cursor:pointer}.blue{border-left:8px solid #0b5ed7}.green{border-left:8px solid #00a86b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.subject{text-align:center;font-weight:bold}button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;background:#fff;font-size:17px;text-align:left;box-shadow:0 4px 14px #0002}.correct{background:#c8f7d4}.wrong{background:#ffd2d2}.primary{background:#0b5ed7;color:#fff;text-align:center;font-weight:bold}.hidden{display:none}.top{display:flex;justify-content:space-between;font-weight:bold}</style></head>
+<body><header><h1>📚 DB Past Questions</h1><p>BECE & WASSCE practice</p></header><main>
+<section id="home"><div class="card blue" onclick="showSubjects('BECE')"><h2>🎓 BECE</h2><p>JHS past questions</p></div><div class="card green" onclick="showSubjects('WASSCE')"><h2>🏫 WASSCE</h2><p>SHS past questions</p></div></section>
+<section id="subjects" class="hidden"><button onclick="go('home')">← Back</button><h2 id="levelTitle"></h2><div class="grid" id="subjectGrid"></div></section>
+<section id="quiz" class="hidden"><div class="top"><span id="quizTitle"></span><span id="timer">10:00</span></div><p id="progress"></p><div class="card"><h3 id="question"></h3></div><div id="options"></div><button class="primary hidden" id="nextBtn" onclick="nextQ()">Next →</button></section>
+<section id="result" class="hidden"><div class="card" style="text-align:center"><h2>🎉 Result</h2><h1 id="score"></h1><p id="message"></p></div><button class="primary" onclick="go('home')">Back Home</button><button onclick="shareScore()">Share on WhatsApp</button></section></main>
+<script>
+const subjects={BECE:["Maths","English","Science","Social Studies","RME","ICT"],WASSCE:["Core Maths","English","Integrated Science","Social Studies","ICT","Literature"]};
+const banks={
+"Maths":[["What is 15 + 27?","32","42","52","41",1],["What is 8 × 7?","54","56","64","48",1],["What is 100 ÷ 4?","20","25","40","50",1],["What is 9²?","18","72","81","99",2],["What is 3/4 of 20?","10","12","15","16",2]],
+"Core Maths":[["Solve: 2x + 6 = 14","x=3","x=4","x=5","x=10",1],["What is √144?","11","12","14","16",1],["Gradient of y = 3x + 2?","2","3","5","x",1],["What is 15% of 200?","15","20","30","45",2],["Next: 2, 5, 8, 11, ?","12","13","14","15",2]],
+"English":[["Which is a noun?","Run","Quickly","Book","Happy",2],["Past tense of go?","Goed","Went","Going","Goes",1],["She ___ to school daily.","go","goes","gone","going",1],["Opposite of brave?","Bold","Cowardly","Strong","Happy",1],["Which is a verb?","Table","Sing","Blue","Slowly",1]],
+"Science":[["Water is hydrogen and?","Carbon","Oxygen","Iron","Gold",1],["Planet closest to the Sun?","Earth","Mars","Mercury","Venus",2],["Powerhouse of the cell?","Nucleus","Ribosome","Mitochondria","Vacuole",2],["Symbol for gold?","Gd","Go","Au","Ag",2],["Gas plants absorb?","Oxygen","Nitrogen","Carbon dioxide","Hydrogen",2]],
+"Integrated Science":[["SI unit of force?","Joule","Newton","Watt","Pascal",1],["pH of neutral solution?","0","1","7","14",2],["Organ that pumps blood?","Liver","Lung","Heart","Kidney",2],["H₂O is?","Salt","Water","Acid","Oxygen",1],["Renewable energy?","Coal","Solar","Petrol","Gas",1]],
+"Social Studies":[["Capital of Ghana?","Kumasi","Tamale","Accra","Ho",2],["First President of Ghana?","Nkrumah","Rawlings","Kufuor","Mahama",0],["Natural resource?","Plastic","Gold","Car","Phone",1],["Ghana independence year?","1957","1960","1947","1966",0],["Head of district assembly?","MP","DCE","Chief","Minister",1]],
+"RME":[["Religion that follows the Bible?","Islam","Christianity","Hinduism","Buddhism",1],["Holy book of Islam?","Bible","Torah","Qur'an","Vedas",2],["Moral value?","Stealing","Honesty","Lying","Cheating",1],["Founder of Christianity?","Moses","Jesus Christ","Muhammad","Buddha",1],["Muslim place of worship?","Church","Temple","Mosque","Shrine",2]],
+"ICT":[["CPU means?","Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Processing Unit",0],["Input device?","Monitor","Printer","Keyboard","Speaker",2],["WWW means?","World Wide Web","World Web Window","Wide World Web","Web World Wide",0],["Stores files permanently?","RAM","Hard drive","Cache","Register",1],["Shortcut for copy?","Ctrl+V","Ctrl+C","Ctrl+X","Ctrl+P",1]],
+"Literature":[["Who wrote Things Fall Apart?","Wole Soyinka","Chinua Achebe","Ngugi","Ayi Kwei Armah",1],["Poem of 14 lines?","Ballad","Sonnet","Epic","Ode",1],["Main character is?","Antagonist","Protagonist","Narrator","Villain",1],["Comparison using like/as?","Metaphor","Simile","Irony","Hyperbole",1],["Who wrote Romeo and Juliet?","Dickens","Shakespeare","Chaucer","Milton",1]]};
+let level="",subject="",questions=[],i=0,score=0,answered=false,time=600,timerInt;
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden")}
+function showSubjects(l){level=l;levelTitle.textContent=l+" Subjects";subjectGrid.innerHTML=subjects[l].map(s=>`<div class="card subject" onclick="startQuiz('${s}')">${s}</div>`).join("");go("subjects")}
+function startQuiz(s){subject=s;questions=banks[s];i=0;score=0;time=600;go("quiz");startTimer();showQ()}
+function startTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{time--;timer.textContent=String(Math.floor(time/60)).padStart(2,"0")+":"+String(time%60).padStart(2,"0");if(time<=0)finish()},1000)}
+function showQ(){answered=false;let q=questions[i];quizTitle.textContent=level+" "+subject;progress.textContent="Question "+(i+1)+" / "+questions.length;question.textContent=q[0];nextBtn.classList.add("hidden");options.innerHTML=[1,2,3,4].map(n=>`<button onclick="answer(this,${n-1})">${"ABCD"[n-1]}. ${q[n]}</button>`).join("")}
+function answer(b,c){if(answered)return;answered=true;let ok=questions[i][5];document.querySelectorAll("#options button")[ok].classList.add("correct");c===ok?score++:b.classList.add("wrong");nextBtn.classList.remove("hidden")}
+function nextQ(){i++;i<questions.length?showQ():finish()}
+function finish(){clearInterval(timerInt);go("result");scoreEl=document.getElementById("score");scoreEl.textContent=score+" / "+questions.length;message.textContent=score>=4?"Excellent! 🔥":score>=3?"Good 💪":"Keep trying 📚"}
+function shareScore(){open("https://wa.me/?text="+encodeURIComponent(`I scored ${score}/${questions.length} in ${level} ${subject} on DB Past Questions! 📚`))}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
