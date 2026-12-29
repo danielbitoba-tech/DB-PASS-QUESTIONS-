@@ -1,1 +1,31 @@
-
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DB Past Questions</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0b5ed7">
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#eef4ff;color:#102a5c}header{background:linear-gradient(135deg,#0b5ed7,#00a2ff);color:#fff;padding:28px 18px;border-radius:0 0 28px 28px}main{padding:18px;max-width:520px;margin:auto}.card{background:#fff;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #0002;cursor:pointer}.blue{border-left:8px solid #0b5ed7}.green{border-left:8px solid #00a86b}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.item{text-align:center;font-weight:bold;font-size:18px}button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;background:#fff;font-size:17px;text-align:left;box-shadow:0 4px 14px #0002}.selected{background:#cfe2ff;border:2px solid #0b5ed7}.primary{background:#0b5ed7;color:#fff;text-align:center;font-weight:bold}.submit{background:#d9534f;color:#fff;text-align:center;font-weight:bold}.hidden{display:none}.top{display:flex;justify-content:space-between;font-weight:bold}.reviewItem{background:#fff;border-radius:14px;padding:14px;margin:10px 0}</style></head>
+<body><header><h1>📚 DB Past Questions</h1><p>BECE & WASSCE 2024 - 2026</p></header><main>
+<section id="home"><div class="card blue" onclick="showSubjects('BECE')"><h2>🎓 BECE</h2><p>JHS past questions</p></div><div class="card green" onclick="showSubjects('WASSCE')"><h2>🏫 WASSCE</h2><p>SHS past questions</p></div></section>
+<section id="subjects" class="hidden"><button onclick="go('home')">← Back</button><h2 id="levelTitle"></h2><div class="grid" id="subjectGrid"></div></section>
+<section id="years" class="hidden"><button onclick="go('subjects')">← Back</button><h2 id="yearTitle"></h2><div class="grid" id="yearGrid"></div></section>
+<section id="quiz" class="hidden"><div class="top"><span id="quizTitle"></span><span id="timer">40:00</span></div><p id="progress"></p><div class="card"><h3 id="question"></h3></div><div id="options"></div><button onclick="prevQ()">← Previous</button><button class="primary" onclick="nextQ()">Next →</button><button class="submit" onclick="finish()">Submit Exam</button></section>
+<section id="result" class="hidden"><div class="card" style="text-align:center"><h2>🎉 Result</h2><h1 id="scoreText"></h1><p id="message" style="font-size:22px"></p></div><button class="primary" onclick="go('home')">Back Home</button><button onclick="shareScore()">Share on WhatsApp</button><div id="review"></div></section></main>
+<script src="questions.js"></script>
+<script>
+const subjects={BECE:["Maths","English","Science","Social Studies","RME","ICT"],WASSCE:["Core Maths","English","Integrated Science","Social Studies","ICT","Literature"]};
+const years=[2026,2025,2024];
+let level="",subject="",year="",questions=[],answers=[],i=0,score=0,time=2400,timerInt,attempt=1;
+const $=id=>document.getElementById(id);
+function go(id){document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));$(id).classList.remove("hidden")}
+function showSubjects(l){level=l;$("levelTitle").textContent=l+" Subjects";$("subjectGrid").innerHTML=subjects[l].map(s=>`<div class="card item" onclick="showYears('${s}')">${s}</div>`).join("");go("subjects")}
+function showYears(s){subject=s;$("yearTitle").textContent=level+" "+s;$("yearGrid").innerHTML=years.map(y=>`<div class="card item" onclick="startQuiz(${y})">${y}</div>`).join("");go("years")}
+function startQuiz(y){year=y;let q=pastQuestions[level]?.[subject]?.[year];if(!q||!q.length){alert("Questions not added yet");return}questions=[...q];answers=new Array(questions.length).fill(-1);let key="attempt_"+level+"_"+subject+"_"+year;attempt=Number(localStorage.getItem(key)||0)+1;localStorage.setItem(key,attempt);i=0;score=0;time=questions.length*60;go("quiz");startTimer();showQ()}
+function startTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{time--;$("timer").textContent=String(Math.floor(time/60)).padStart(2,"0")+":"+String(time%60).padStart(2,"0");if(time<=0)finish()},1000)}
+function showQ(){let q=questions[i];$("quizTitle").textContent=`${level} ${subject} ${year} • Attempt ${attempt}`;$("progress").textContent="Question "+(i+1)+" / "+questions.length+" • Answered "+answers.filter(a=>a!==-1).length;$("question").textContent=q[0];$("options").innerHTML=[1,2,3,4].map(n=>`<button class="${answers[i]===n-1?'selected':''}" onclick="answer(${n-1})">${"ABCD"[n-1]}. ${q[n]}</button>`).join("")}
+function answer(c){answers[i]=c;showQ()}
+function prevQ(){if(i>0){i--;showQ()}}
+function nextQ(){if(i<questions.length-1){i++;showQ()}else finish()}
+function finish(){clearInterval(timerInt);score=questions.filter((q,index)=>answers[index]===q[5]).length;go("result");let percent=Math.round(score/questions.length*100);let rating,stars;if(percent>=80){rating="Excellent";stars="⭐⭐⭐"}else if(percent>=60){rating="Very Good";stars="⭐⭐"}else if(percent>=40){rating="Good";stars="⭐"}else{rating="Keep Trying";stars="📚"}$("scoreText").textContent=score+" / "+questions.length+" ("+percent+"%)";$("message").innerHTML=stars+"<br><b>"+rating+"</b>";$("review").innerHTML="<h3>Review Answers</h3>"+questions.map((q,index)=>`<div class="reviewItem"><b>${index+1}. ${q[0]}</b><br>Your answer: ${answers[index]===-1?"No answer":q[answers[index]+1]} ${answers[index]===q[5]?"✅":"❌"}<br>Correct answer: <b>${q[q[5]+1]}</b></div>`).join("")}
+function shareScore(){open("https://wa.me/?text="+encodeURIComponent(`I scored ${score}/${questions.length} in ${level} ${subject} ${year} on DB Past Questions! 📚`))}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>
